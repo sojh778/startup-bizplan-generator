@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>초기창업패키지 사업계획서 생성기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --void: #0d1117;
+            --abyss: #161b22;
+            --panel: #1c2129;
+            --panel-hover: #21262d;
+            --edge: #30363d;
+            --edge-light: #484f58;
+            --text: #c9d1d9;
+            --text-dim: #8b949e;
+            --text-ghost: #484f58;
+            --neon: #00ff88;
+            --neon-mid: #00cc6a;
+            --neon-dim: rgba(0, 255, 136, 0.15);
+            --neon-glow: rgba(0, 255, 136, 0.4);
+            --neon-ghost: rgba(0, 255, 136, 0.06);
+            --amber: #ffb347;
+            --amber-dim: rgba(255, 179, 71, 0.15);
+            --red: #ff6b6b;
+            --red-dim: rgba(255, 107, 107, 0.12);
+            --cyan: #79c0ff;
+        }
+
+        html { font-size: 16px; }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--void);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        /* === SCAN-LINE OVERLAY === */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 255, 136, 0.015) 2px,
+                rgba(0, 255, 136, 0.015) 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* === GRID BACKGROUND === */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* === HEADER === */
+        header {
+            background: var(--abyss);
+            border-bottom: 1px solid var(--edge);
+            position: relative;
+            z-index: 1;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, var(--neon) 0%, var(--neon-mid) 30%, transparent 70%);
+            opacity: 0.6;
+        }
+
+        .header-inner {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 2rem 2rem 1.75rem;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .header-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--neon);
+            box-shadow: 0 0 8px var(--neon-glow), 0 0 20px var(--neon-dim);
+            animation: pulse-dot 2.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--neon-glow), 0 0 20px var(--neon-dim); }
+            50% { opacity: 0.6; box-shadow: 0 0 4px var(--neon-dim); }
+        }
+
+        .header-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--neon);
+            background: var(--neon-ghost);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            padding: 0.2rem 0.6rem;
+            border-radius: 3px;
+        }
+
+        .header-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.5rem;
+            line-height: 1.4;
+            letter-spacing: -0.01em;
+            color: var(--text);
+        }
+
+        .header-title .accent {
+            color: var(--neon);
+            text-shadow: 0 0 30px var(--neon-dim);
+        }
+
+        .header-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 300;
+            color: var(--text-dim);
+            margin-top: 0.4rem;
+            line-height: 1.5;
+        }
+
+        .header-sub .prompt {
+            color: var(--text-ghost);
+            margin-right: 0.25rem;
+        }
+
+        /* === MAIN === */
+        main {
+            flex: 1;
+            max-width: 860px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2.5rem 2rem 4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* === SECTION === */
+        .section {
+            margin-bottom: 2.5rem;
+        }
+
+        .section-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-ghost);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--edge), transparent);
+        }
+
+        /* === INPUT AREA === */
+        .input-group {
+            position: relative;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper::before {
+            content: '>';
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--neon);
+            pointer-events: none;
+            text-shadow: 0 0 10px var(--neon-dim);
+            z-index: 2;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1.15rem 1.5rem 1.15rem 2.75rem;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text);
+            background: var(--panel);
+            border: 1px solid var(--edge);
+            border-radius: 6px;
+            outline: none;
+            transition: all 0.3s;
+            caret-color: var(--neon);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-ghost);
+            font-weight: 300;
+        }
+
+        .input-field:focus {
+            border-color: var(--neon-mid);
+            box-shadow: 0 0 0 3px var(--neon-dim), 0 0 20px rgba(0, 255, 136, 0.05);
+            background: var(--abyss);
+        }
+
+        .input-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-ghost);
+            margin-top: 0.75rem;
+            line-height: 1.7;
+        }
+
+        .input-hint .tag {
+            color: var(--cyan);
+            font-weight: 600;
+        }
+
+        /* === BUTTONS === */
+        .btn-generate {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.9rem 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--void);
+            background: var(--neon);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.25s;
+            letter-spacing: 0.03em;
+            margin-top: 1.5rem;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .btn-generate::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 5px;
+            box-shadow: 0 0 20px var(--neon-glow), 0 0 40px var(--neon-dim);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .btn-generate:hover:not(:disabled)::after {
+            opacity: 1;
+        }
+
+        .btn-generate:hover:not(:disabled) {
+            background: #33ffaa;
+            transform: translateY(-1px);
+        }
+
+        .btn-generate:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-generate svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* === PROGRESS === */
+        .progress-panel {
+            display: none;
+            background: var(--panel);
+            border: 1px solid var(--edge);
+            border-radius: 6px;
+            padding: 1.75rem;
+            margin-top: 1.5rem;
+            animation: fadeSlideIn 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--neon-mid), transparent);
+            opacity: 0.5;
+        }
+
+        .progress-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .progress-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--edge);
+            border-top-color: var(--neon);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            box-shadow: 0 0 8px var(--neon-dim);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .progress-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .progress-bar-track {
+            height: 3px;
+            background: var(--edge);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 1.25rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-mid), var(--neon));
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.6s ease;
+            box-shadow: 0 0 10px var(--neon-glow);
+        }
+
+        .progress-steps {
+            list-style: none;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .progress-steps li {
+            font-size: 0.72rem;
+            color: var(--text-ghost);
+            padding: 0.3rem 0;
+            padding-left: 1.75rem;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .progress-steps li::before {
+            content: '○';
+            position: absolute;
+            left: 0.25rem;
+            font-size: 0.6rem;
+            transition: all 0.3s;
+        }
+
+        .progress-steps li.done {
+            color: var(--neon-mid);
+        }
+
+        .progress-steps li.done::before {
+            content: '●';
+            color: var(--neon);
+            text-shadow: 0 0 6px var(--neon-dim);
+        }
+
+        .progress-steps li.active {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .progress-steps li.active::before {
+            content: '▸';
+            color: var(--neon);
+            font-size: 0.8rem;
+            animation: blink-cursor 1s step-end infinite;
+        }
+
+        @keyframes blink-cursor {
+            50% { opacity: 0; }
+        }
+
+        /* === RESULT === */
+        .result-panel {
+            display: none;
+            animation: fadeSlideIn 0.4s ease;
+        }
+
+        .result-panel.active {
+            display: block;
+        }
+
+        .result-card {
+            background: var(--panel);
+            border: 1px solid var(--neon-mid);
+            border-radius: 6px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon), var(--neon-mid), transparent);
+        }
+
+        .result-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            background: radial-gradient(ellipse at top left, var(--neon-ghost), transparent 60%);
+            pointer-events: none;
+        }
+
+        .result-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--neon);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-status .check {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            background: var(--neon-dim);
+            border-radius: 50%;
+            border: 1px solid var(--neon-mid);
+        }
+
+        .result-status .check svg {
+            width: 10px;
+            height: 10px;
+            fill: var(--neon);
+        }
+
+        .result-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-desc {
+            font-size: 0.82rem;
+            color: var(--text-dim);
+            margin-bottom: 1.75rem;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--void);
+            background: var(--neon);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.25s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-download:hover {
+            background: #33ffaa;
+            transform: translateY(-1px);
+            box-shadow: 0 0 20px var(--neon-glow), 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-download svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.8rem 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            background: transparent;
+            border: 1px solid var(--edge);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.02em;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--edge-light);
+            color: var(--text);
+            background: var(--panel-hover);
+        }
+
+        /* === ERROR === */
+        .error-panel {
+            display: none;
+            background: var(--red-dim);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 6px;
+            padding: 1rem 1.25rem;
+            margin-top: 1.5rem;
+            animation: fadeSlideIn 0.3s ease;
+        }
+
+        .error-panel.active {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+        }
+
+        .error-panel .err-icon {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--red);
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .error-text {
+            font-size: 0.82rem;
+            color: var(--red);
+            line-height: 1.5;
+        }
+
+        /* === API KEY WARNING === */
+        .api-warning {
+            background: var(--amber-dim);
+            border: 1px solid rgba(255, 179, 71, 0.3);
+            border-radius: 6px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+        }
+
+        .api-warning .warn-icon {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--amber);
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .api-warning-text {
+            font-size: 0.78rem;
+            color: var(--amber);
+            line-height: 1.6;
+        }
+
+        .api-warning-text code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(255, 179, 71, 0.1);
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.72rem;
+        }
+
+        /* === FOOTER === */
+        footer {
+            text-align: center;
+            padding: 1.25rem 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            color: var(--text-ghost);
+            border-top: 1px solid var(--edge);
+            letter-spacing: 0.05em;
+            position: relative;
+            z-index: 1;
+        }
+
+        footer .sep {
+            color: var(--edge);
+            margin: 0 0.5rem;
+        }
+
+        /* === AMBIENT GLOW === */
+        .ambient {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        .ambient-1 {
+            top: -100px;
+            left: -50px;
+            background: rgba(0, 255, 136, 0.08);
+            animation: drift1 8s ease-in-out infinite;
+        }
+
+        .ambient-2 {
+            bottom: -100px;
+            right: -50px;
+            background: rgba(0, 204, 106, 0.05);
+            animation: drift2 10s ease-in-out infinite;
+        }
+
+        @keyframes drift1 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 20px); }
+        }
+
+        @keyframes drift2 {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-20px, -30px); }
+        }
+
+        /* === STAGGER LOAD === */
+        .stagger-1 { animation: fadeSlideIn 0.5s ease 0.1s both; }
+        .stagger-2 { animation: fadeSlideIn 0.5s ease 0.2s both; }
+        .stagger-3 { animation: fadeSlideIn 0.5s ease 0.3s both; }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 640px) {
+            .header-inner { padding: 1.5rem 1.25rem 1.25rem; }
+            .header-title { font-size: 1.2rem; }
+            main { padding: 1.75rem 1.25rem 3rem; }
+            .input-field { padding: 1rem 1.25rem 1rem 2.5rem; font-size: 0.95rem; }
+            .btn-generate { width: 100%; justify-content: center; }
+            .result-actions { flex-direction: column; align-items: stretch; }
+            .btn-download, .btn-reset { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient ambient-1"></div>
+    <div class="ambient ambient-2"></div>
+
+    <header>
+        <div class="header-inner stagger-1">
+            <div class="header-top">
+                <div class="header-dot"></div>
+                <div class="header-badge">2026 초기창업패키지</div>
+            </div>
+            <h1 class="header-title">사업계획서 <span class="accent">AI</span> 생성기</h1>
+            <p class="header-sub"><span class="prompt">//</span> 키워드 입력 → AI 분석 → DOCX 자동 생성</p>
+        </div>
+    </header>
+
+    <main>
+        {% if not has_api_key %}
+        <div class="api-warning stagger-2">
+            <span class="warn-icon">⚠</span>
+            <div class="api-warning-text">
+                <strong>API 키 미설정</strong> — 환경변수 <code>ANTHROPIC_API_KEY</code>를 설정해주세요.<br>
+                Windows: <code>set ANTHROPIC_API_KEY=sk-ant-...</code>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="section stagger-2">
+            <div class="section-label">input — 창업 아이템</div>
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input
+                        type="text"
+                        id="keyword"
+                        class="input-field"
+                        placeholder="반려동물 AI 헬스케어 플랫폼"
+                        autocomplete="off"
+                        maxlength="100"
+                    >
+                </div>
+                <p class="input-hint">
+                    <span class="tag">TIP</span> — 기술, 서비스 유형, 타겟 시장을 구체적으로 입력할수록 정확도가 높아집니다.
+                </p>
+            </div>
+
+            <button id="generateBtn" class="btn-generate stagger-3" onclick="startGeneration()">
+                <svg viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v4.586l2.707-2.707a1 1 0 111.414 1.414l-4.414 4.414a1 1 0 01-1.414 0L4.879 6.293a1 1 0 011.414-1.414L9 7.586V3a1 1 0 011-1zM3 14a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"/></svg>
+                Generate
+            </button>
+
+            <!-- Progress -->
+            <div id="progressPanel" class="progress-panel">
+                <div class="progress-header">
+                    <div class="spinner"></div>
+                    <span class="progress-title" id="progressTitle">생성 중...</span>
+                </div>
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="progressBar"></div>
+                </div>
+                <ul class="progress-steps" id="progressSteps">
+                    <li>일반현황 정보 생성</li>
+                    <li>문제 인식 섹션 작성</li>
+                    <li>실현 가능성 섹션 작성</li>
+                    <li>성장전략 섹션 작성</li>
+                    <li>팀 구성 섹션 작성</li>
+                    <li>요약 및 DOCX 파일 생성</li>
+                </ul>
+            </div>
+
+            <!-- Error -->
+            <div id="errorPanel" class="error-panel">
+                <span class="err-icon">✕</span>
+                <span class="error-text" id="errorText"></span>
+            </div>
+        </div>
+
+        <!-- Result -->
+        <div id="resultPanel" class="result-panel">
+            <div class="section-label">output — 생성 완료</div>
+            <div class="result-card">
+                <div class="result-status">
+                    <span class="check"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg></span>
+                    Process Complete
+                </div>
+                <div class="result-title">사업계획서가 생성되었습니다</div>
+                <p class="result-desc" id="resultDesc">파일을 다운로드하여 Word에서 확인하세요. 필요에 따라 내용을 수정하고 보완할 수 있습니다.</p>
+                <div class="result-actions">
+                    <a id="downloadBtn" class="btn-download" href="#">
+                        <svg viewBox="0 0 20 20"><path d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"/></svg>
+                        Download .docx
+                    </a>
+                    <button class="btn-reset" onclick="resetForm()">새로 만들기</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        초기창업패키지 사업계획서 자동 생성기 <span class="sep">|</span> Claude API <span class="sep">|</span> AI-Powered
+    </footer>
+
+    <script>
+        const steps = [
+            '일반현황 정보 생성',
+            '문제 인식 섹션 작성',
+            '실현 가능성 섹션 작성',
+            '성장전략 섹션 작성',
+            '팀 구성 섹션 작성',
+            '요약 및 DOCX 파일 생성'
+        ];
+
+        let progressInterval;
+
+        function startGeneration() {
+            const keyword = document.getElementById('keyword').value.trim();
+            if (!keyword) {
+                showError('창업 아이템 키워드를 입력해주세요.');
+                document.getElementById('keyword').focus();
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            document.getElementById('keyword').disabled = true;
+            document.getElementById('errorPanel').classList.remove('active');
+            document.getElementById('resultPanel').classList.remove('active');
+            document.getElementById('progressPanel').classList.add('active');
+
+            let currentStep = 0;
+            const stepEls = document.querySelectorAll('#progressSteps li');
+            stepEls[0].classList.add('active');
+
+            progressInterval = setInterval(() => {
+                if (currentStep < steps.length - 1) {
+                    stepEls[currentStep].classList.remove('active');
+                    stepEls[currentStep].classList.add('done');
+                    currentStep++;
+                    stepEls[currentStep].classList.add('active');
+                    const pct = Math.round(((currentStep) / steps.length) * 90);
+                    document.getElementById('progressBar').style.width = pct + '%';
+                }
+            }, 8000);
+
+            const formData = new FormData();
+            formData.append('keyword', keyword);
+
+            fetch('/generate', {
+                method: 'POST',
+                body: formData,
+            })
+            .then(res => res.json())
+            .then(data => {
+                clearInterval(progressInterval);
+
+                if (data.error) {
+                    showError(data.error);
+                    resetProgress();
+                    return;
+                }
+
+                const stepEls = document.querySelectorAll('#progressSteps li');
+                stepEls.forEach(el => {
+                    el.classList.remove('active');
+                    el.classList.add('done');
+                });
+                document.getElementById('progressBar').style.width = '100%';
+
+                setTimeout(() => {
+                    document.getElementById('progressPanel').classList.remove('active');
+                    document.getElementById('resultPanel').classList.add('active');
+                    document.getElementById('downloadBtn').href = '/download/' + encodeURIComponent(data.filename);
+                    document.getElementById('resultDesc').textContent = data.message + ' 파일을 다운로드하여 Word에서 확인하세요.';
+                }, 600);
+            })
+            .catch(err => {
+                clearInterval(progressInterval);
+                showError('서버와의 통신 중 오류가 발생했습니다: ' + err.message);
+                resetProgress();
+            });
+        }
+
+        function showError(msg) {
+            document.getElementById('errorText').textContent = msg;
+            document.getElementById('errorPanel').classList.add('active');
+        }
+
+        function resetProgress() {
+            document.getElementById('progressPanel').classList.remove('active');
+            document.getElementById('generateBtn').disabled = false;
+            document.getElementById('keyword').disabled = false;
+            const stepEls = document.querySelectorAll('#progressSteps li');
+            stepEls.forEach(el => {
+                el.classList.remove('active', 'done');
+            });
+            document.getElementById('progressBar').style.width = '0%';
+        }
+
+        function resetForm() {
+            document.getElementById('resultPanel').classList.remove('active');
+            document.getElementById('generateBtn').disabled = false;
+            document.getElementById('keyword').disabled = false;
+            document.getElementById('keyword').value = '';
+            document.getElementById('keyword').focus();
+            const stepEls = document.querySelectorAll('#progressSteps li');
+            stepEls.forEach(el => {
+                el.classList.remove('active', 'done');
+            });
+            document.getElementById('progressBar').style.width = '0%';
+        }
+
+        document.getElementById('keyword').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('generateBtn').disabled) {
+                startGeneration();
+            }
+        });
+    </script>
+</body>
+</html>
